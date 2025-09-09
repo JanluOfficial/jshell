@@ -10,15 +10,19 @@ gi.require_version('Gtk4LayerShell', '1.0')
 
 from gi.repository import Gtk
 from gi.repository import Gtk4LayerShell as LayerShell
-from shell.core.panel import Panel
 
+# Local Imports
+from shell.core.panel import Panel
+from shell.widgets.time import TimeWidget
 
 def on_activate(app):
     # Create a bottom panel
     bottom_panel = Panel(app, edge=LayerShell.Edge.BOTTOM)
 
     # Add widgets to the panel
-    bottom_panel.add_time_widget()
+    #bottom_panel.add_time_widget()
+    time_widget = TimeWidget(bottom_panel)
+    bottom_panel.add_widget(time_widget.get_widget(), name="time_widget")
     bottom_panel.add_button('Close Panel', lambda btn: bottom_panel.close(), 'close_btn')
 
     # Show the panel
