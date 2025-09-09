@@ -70,31 +70,6 @@ class Panel:
 
         LayerShell.auto_exclusive_zone_enable(self.window)
 
-    def add_time_widget(self, format_str="%Y-%m-%d %H:%M:%S", update_interval=1000):
-        """
-        Add a time widget that updates automatically
-
-        Args:
-            format_str: strftime format string for time display
-            update_interval: Update interval in milliseconds
-        """
-        current_time = datetime.now().strftime(format_str)
-        time_label = Gtk.Label(label=current_time)
-
-        def update_time():
-            current_time = datetime.now().strftime(format_str)
-            time_label.set_text(current_time)
-            return True
-
-        # Set up timer
-        GLib.timeout_add(update_interval, update_time)
-
-        # Add to panel and store reference
-        self.root_box.append(time_label)
-        self.widgets['time_label'] = time_label
-
-        return time_label
-
     def add_button(self, label, callback=None, name=None):
         """
         Add a button to the panel
