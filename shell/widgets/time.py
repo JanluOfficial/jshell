@@ -13,7 +13,7 @@ class TimeWidget(BaseWidget):
     Clock Widget to tell the time
     """
 
-    def __init__(self, panel, text="Example", update_interval=1000, **kwargs):
+    def __init__(self, panel, format_str="%H:%M:%S", update_interval=1000, **kwargs):
         """
         Initialize the example widget
 
@@ -23,21 +23,33 @@ class TimeWidget(BaseWidget):
             update_interval: How often to update (ms), 0 for no updates
             **kwargs: Additional config options
         """
-        self.text = text
         self.update_interval = update_interval
         self.counter = 0
+        self.format_str = format_str
 
         super().__init__(panel, **kwargs)
 
     def _create_widget(self):
         """Create a label widget"""
-        current_time = datetime.now().strftime("%H:%M:%S")
+        current_time = datetime.now().strftime(self.format_str)
         self.widget = Gtk.Label(label=current_time)
 
         # Add CSS class for styling
         self.widget.add_css_class('time-widget')
 
-        # Set up click handler if needed
+        # Set up popover
+        self.popover = Gtk.Popover()
+        popover_box = Gtk.Box()
+
+        # Add widgets to popover
+        calendar = Gtk.Calendar()
+        popover_box.append(calendar)
+
+        # Set child and parent for popover
+        self.popover.set_child(popover_box)
+        self.popover.set_parent(self.widget)
+
+        # Set up click handler
         click_controller = Gtk.GestureClick()
         click_controller.connect('pressed', self._on_click)
         self.widget.add_controller(click_controller)
@@ -54,15 +66,14 @@ class TimeWidget(BaseWidget):
 
     def update(self):
         """Update the widget content"""
-        current_time = datetime.now().strftime("%H:%M:%S")
+        current_time = datetime.now().strftime(self.format_str)
         self.widget.set_text(current_time)
         return True
 
     def _on_click(self, gesture, n_press, x, y):
         """Handle click events"""
-        print(f"Example widget clicked! Counter: {self.counter}")
-
-        # You could show a menu, open a dialog, etc.
-        # For example:
-        # self.panel.show_context_menu(x, y)
+        if self.popover.is_visible():
+            self.popover.popdown()
+        else:
+            self.popover.popup()
 
